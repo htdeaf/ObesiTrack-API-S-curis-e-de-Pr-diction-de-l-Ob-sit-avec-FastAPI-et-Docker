@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mon Profil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-100">
+    <header
+      class="bg-blue-600 text-white p-4 flex justify-between items-center"
+    >
+      <div class="flex gap-4">
+        <button
+          onclick="window.location.href='/prediction'"
+          class="bg-green-500 px-3 py-1 rounded hover:bg-green-600"
+        >
+          Prédiction
+        </button>
+        <button
+          onclick="window.location.href='/history'"
+          class="bg-yellow-500 px-3 py-1 rounded hover:bg-yellow-600"
+        >
+          Historique
+        </button>
+        <button
+          onclick="window.location.href='/profile'"
+          class="bg-indigo-500 px-3 py-1 rounded hover:bg-indigo-600"
+        >
+          Profil
+        </button>
+      </div>
+      <button
+        id="logoutBtn"
+        class="bg-red-500 px-4 py-2 rounded hover:bg-red-600"
+      >
+        Logout
+      </button>
+    </header>
+
+    <main class="max-w-lg mx-auto mt-8 bg-white p-6 rounded shadow">
+      <h1 class="text-2xl font-bold mb-4">Mon Profil</h1>
+      <form id="profileForm" class="space-y-4">
+        <input
+          type="text"
+          name="full_name"
+          placeholder="Nom complet"
+          class="w-full p-2 border rounded"
+          required
+        />
+        <input
+          type="email"
+          name="email"
+          placeholder="Email"
+          class="w-full p-2 border rounded"
+          required
+        />
+        <input
+          type="password"
+          name="password"
+          placeholder="Nouveau mot de passe (laisser vide si inchangé)"
+          class="w-full p-2 border rounded"
+        />
+        <button
+          type="submit"
+          class="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700"
+        >
+          Mettre à jour
+        </button>
+      </form>
+    </main>
+
+    <script>
+      const token = localStorage.getItem("token");
+      if (!token) window.location.href = "/login";
+
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        localStorage.clear();
+        window.location.href = "/login";
+      });
+
+      async function loadProfile() {
+        const res = await fetch("http://127.0.0.1:8000/users/me", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) return;
+        const user = await res.json();
+        document.querySelector('input[name="full_name"]').value =
+          user.full_name;
+        document.querySelector('input[name="email"]').value = user.email;
+      }
+
+      document
+        .getElementById("profileForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const formData = new FormData(e.target);
+          const data = Object.fromEntries(formData);
+          if (!data.password) delete data.password;
+
+          const res = await fetch("http://127.0.0.1:8000/users/me", {
+            method: "PUT",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(data),
+          });
+
+          if (!res.ok) {
+            alert("Erreur lors de la mise à jour");
+            return;
+          }
+          alert("Profil mis à jour avec succès !");
+          loadProfile();
+        });
+
+      loadProfile();
+    </script>
+  </body>
+</html>

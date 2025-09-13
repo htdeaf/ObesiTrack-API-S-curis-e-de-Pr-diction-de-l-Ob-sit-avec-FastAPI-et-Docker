@@ -1,0 +1,165 @@
+1️⃣ Example: Insufficient Weight
+{
+  "age": 22,
+  "height": 170,
+  "weight": 50,
+  "gender": "Female",
+  "family_history_with_overweight": "no",
+  "favc": "no",
+  "fcvc": 3,
+  "ncp": 2,
+  "caec": "Sometimes",
+  "smoke": "no",
+  "ch2o": 2,
+  "scc": "no",
+  "faf": 2,
+  "tue": 1,
+  "calc": "no"
+}
+
+BMI ≈ 17.3 → Underweight
+Expected Prediction: Insufficient_Weight
+
+---
+
+2️⃣ Example: Normal Weight
+{
+  "age": 30,
+  "height": 175,
+  "weight": 70,
+  "gender": "Male",
+  "family_history_with_overweight": "yes",
+  "favc": "yes",
+  "fcvc": 2,
+  "ncp": 3,
+  "caec": "Sometimes",
+  "smoke": "no",
+  "ch2o": 2,
+  "scc": "no",
+  "faf": 1,
+  "tue": 2,
+  "calc": "no"
+}
+
+BMI ≈ 22.9 → Normal Weight
+Expected Prediction: Normal_Weight
+
+---
+
+3️⃣ Example: Overweight Level I
+{
+  "age": 35,
+  "height": 168,
+  "weight": 78,
+  "gender": "Male",
+  "family_history_with_overweight": "yes",
+  "favc": "yes",
+  "fcvc": 1,
+  "ncp": 3,
+  "caec": "Frequently",
+  "smoke": "no",
+  "ch2o": 1,
+  "scc": "no",
+  "faf": 0,
+  "tue": 3,
+  "calc": "yes"
+}
+
+BMI ≈ 27.6 → Slightly Overweight
+Expected Prediction: Overweight_Level_I
+
+---
+
+4️⃣ Example: Overweight Level II
+{
+  "age": 37,
+  "height": 170,
+  "weight": 85,
+  "gender": "Female",
+  "family_history_with_overweight": "yes",
+  "favc": "yes",
+  "fcvc": 1,
+  "ncp": 3,
+  "caec": "Frequently",
+  "smoke": "no",
+  "ch2o": 1,
+  "scc": "no",
+  "faf": 0,
+  "tue": 3,
+  "calc": "yes"
+}
+
+BMI ≈ 29.4 → Moderately Overweight
+Expected Prediction: Overweight_Level_II
+
+---
+
+5️⃣ Example: Obesity Type I
+{
+  "age": 40,
+  "height": 165,
+  "weight": 95,
+  "gender": "Female",
+  "family_history_with_overweight": "yes",
+  "favc": "yes",
+  "fcvc": 1,
+  "ncp": 3,
+  "caec": "Always",
+  "smoke": "no",
+  "ch2o": 1,
+  "scc": "no",
+  "faf": 0,
+  "tue": 4,
+  "calc": "yes"
+}
+
+BMI ≈ 34.9 → Obesity Type I
+Expected Prediction: Obesity_Type_I
+
+---
+
+6️⃣ Example: Obesity Type II
+{
+  "age": 45,
+  "height": 160,
+  "weight": 100,
+  "gender": "Male",
+  "family_history_with_overweight": "yes",
+  "favc": "yes",
+  "fcvc": 1,
+  "ncp": 3,
+  "caec": "Always",
+  "smoke": "no",
+  "ch2o": 1,
+  "scc": "no",
+  "faf": 0,
+  "tue": 4,
+  "calc": "yes"
+}
+
+BMI ≈ 39.1 → Obesity Type II
+Expected Prediction: Obesity_Type_II
+
+---
+
+7️⃣ Example: Obesity Type III
+{
+  "age": 50,
+  "height": 155,
+  "weight": 110,
+  "gender": "Female",
+  "family_history_with_overweight": "yes",
+  "favc": "yes",
+  "fcvc": 1,
+  "ncp": 3,
+  "caec": "Always",
+  "smoke": "no",
+  "ch2o": 1,
+  "scc": "no",
+  "faf": 0,
+  "tue": 4,
+  "calc": "yes"
+}
+
+BMI ≈ 45.8 → Obesity Type III
+Expected Prediction: Obesity_Type_III

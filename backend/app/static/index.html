@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ObesiTrack - Évaluation du Risque d'Obésité</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    .gradient-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .card-hover {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+    .feature-icon {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+  <!-- Navigation -->
+  <nav class="gradient-bg text-white shadow-lg">
+    <div class="container mx-auto px-6 py-4">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center space-x-2">
+          <i class="fas fa-heartbeat text-2xl"></i>
+          <h1 class="text-2xl font-bold">ObesiTrack</h1>
+        </div>
+        <div class="space-x-4">
+          <a href="/login" class="px-4 py-2 rounded-lg hover:bg-white hover:bg-opacity-20 transition duration-300">
+            <i class="fas fa-sign-in-alt mr-2"></i>Connexion
+          </a>
+          <a href="/register" class="px-4 py-2 bg-white bg-opacity-20 rounded-lg hover:bg-opacity-30 transition duration-300">
+            <i class="fas fa-user-plus mr-2"></i>Inscription
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="gradient-bg text-white py-20">
+    <div class="container mx-auto px-6 text-center">
+      <h2 class="text-5xl font-bold mb-6">Automatisez l'évaluation du risque d'obésité</h2>
+      <p class="text-xl mb-8 max-w-3xl mx-auto leading-relaxed">
+        Découvrez votre profil de risque personnalisé grâce à notre intelligence artificielle avancée. 
+        Recevez des recommandations adaptées à votre mode de vie.
+      </p>
+      <div class="space-x-4">
+        <a href="/prediction" class="bg-white text-purple-600 px-8 py-4 rounded-lg font-semibold hover:bg-gray-100 transition duration-300 inline-flex items-center">
+          <i class="fas fa-chart-line mr-2"></i>Commencer l'évaluation
+        </a>
+        <a href="#features" class="border-2 border-white text-white px-8 py-4 rounded-lg font-semibold hover:bg-white hover:text-purple-600 transition duration-300 inline-flex items-center">
+          <i class="fas fa-info-circle mr-2"></i>En savoir plus
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features" class="py-20 bg-white">
+    <div class="container mx-auto px-6">
+      <h3 class="text-4xl font-bold text-center mb-16 text-gray-800">Pourquoi choisir ObesiTrack ?</h3>
+      
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="text-center card-hover p-8 rounded-lg">
+          <div class="feature-icon text-6xl mb-4">
+            <i class="fas fa-brain"></i>
+          </div>
+          <h4 class="text-2xl font-bold mb-4 text-gray-800">IA Avancée</h4>
+          <p class="text-gray-600 leading-relaxed">
+            Notre modèle d'apprentissage automatique analyse plus de 15 facteurs pour une évaluation précise de votre risque d'obésité.
+          </p>
+        </div>
+        
+        <div class="text-center card-hover p-8 rounded-lg">
+          <div class="feature-icon text-6xl mb-4">
+            <i class="fas fa-chart-pie"></i>
+          </div>
+          <h4 class="text-2xl font-bold mb-4 text-gray-800">Analyse Détaillée</h4>
+          <p class="text-gray-600 leading-relaxed">
+            Visualisez vos résultats avec des graphiques interactifs et des probabilités détaillées pour chaque catégorie de risque.
+          </p>
+        </div>
+        
+        <div class="text-center card-hover p-8 rounded-lg">
+          <div class="feature-icon text-6xl mb-4">
+            <i class="fas fa-user-md"></i>
+          </div>
+          <h4 class="text-2xl font-bold mb-4 text-gray-800">Recommandations</h4>
+          <p class="text-gray-600 leading-relaxed">
+            Recevez des conseils personnalisés basés sur votre profil pour améliorer votre santé et votre bien-être.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="py-20 bg-gray-100">
+    <div class="container mx-auto px-6 text-center">
+      <h3 class="text-4xl font-bold mb-6 text-gray-800">Prêt à commencer ?</h3>
+      <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+        Rejoignez des milliers d'utilisateurs qui ont déjà découvert leur profil de risque d'obésité.
+      </p>
+      <a href="/register" class="gradient-bg text-white px-8 py-4 rounded-lg font-semibold hover:opacity-90 transition duration-300 inline-flex items-center">
+        <i class="fas fa-rocket mr-2"></i>Commencer maintenant
+      </a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-gray-800 text-white py-12">
+    <div class="container mx-auto px-6">
+      <div class="grid md:grid-cols-4 gap-8">
+        <div>
+          <div class="flex items-center space-x-2 mb-4">
+            <i class="fas fa-heartbeat text-2xl"></i>
+            <h4 class="text-xl font-bold">ObesiTrack</h4>
+          </div>
+          <p class="text-gray-400">
+            Votre partenaire pour une évaluation intelligente du risque d'obésité.
+          </p>
+        </div>
+        
+        <div>
+          <h5 class="font-semibold mb-4">Liens rapides</h5>
+          <ul class="space-y-2 text-gray-400">
+            <li><a href="/" class="hover:text-white transition duration-300">Accueil</a></li>
+            <li><a href="/login" class="hover:text-white transition duration-300">Connexion</a></li>
+            <li><a href="/register" class="hover:text-white transition duration-300">Inscription</a></li>
+          </ul>
+        </div>
+        
+        <div>
+          <h5 class="font-semibold mb-4">Fonctionnalités</h5>
+          <ul class="space-y-2 text-gray-400">
+            <li><a href="/prediction" class="hover:text-white transition duration-300">Évaluation</a></li>
+            <li><a href="/history" class="hover:text-white transition duration-300">Historique</a></li>
+            <li><a href="/profile" class="hover:text-white transition duration-300">Profil</a></li>
+          </ul>
+        </div>
+        
+        <div>
+          <h5 class="font-semibold mb-4">Contact</h5>
+          <div class="space-y-2 text-gray-400">
+            <p><i class="fas fa-envelope mr-2"></i>contact@obesitrack.com</p>
+            <p><i class="fas fa-phone mr-2"></i>+33 1 23 45 67 89</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+        <p>&copy; 2025 ObesiTrack. Tous droits réservés.</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Historique des Prédictions</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+
+<!-- Header -->
+<header class="bg-blue-600 text-white p-4 flex justify-between items-center">
+  <h1 class="text-xl font-bold">Historique des Prédictions</h1>
+  <div class="relative inline-block text-left">
+    <button id="menuBtn" class="bg-blue-700 px-4 py-2 rounded hover:bg-blue-800">
+      Menu ▼
+    </button>
+    <div id="dropdownMenu" class="hidden absolute right-0 mt-2 w-48 bg-white text-black rounded shadow-lg z-50">
+      <a href="/prediction" class="block px-4 py-2 hover:bg-gray-200">Prédiction</a>
+      <a href="/history" class="block px-4 py-2 hover:bg-gray-200">Historique</a>
+      <a href="/profile" class="block px-4 py-2 hover:bg-gray-200">Profil</a>
+      <div id="adminLinkContainer"></div>
+      <button id="logoutBtn" class="w-full text-left px-4 py-2 hover:bg-gray-200">Logout</button>
+    </div>
+  </div>
+</header>
+
+<!-- Main Content -->
+<main class="max-w-3xl mx-auto mt-8 bg-white p-6 rounded shadow">
+  <h1 class="text-2xl font-bold mb-4">Mon Historique</h1>
+  <ul id="historyList" class="space-y-4"></ul>
+</main>
+
+<!-- Popup Modal -->
+<div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+  <div class="bg-white p-6 rounded shadow max-w-lg w-full relative">
+    <button onclick="closeModal()" class="absolute top-2 right-2 text-gray-600 hover:text-gray-900 font-bold">&times;</button>
+    <h2 class="text-xl font-bold mb-4">Détails de la Prédiction</h2>
+    <div id="modalContent" class="text-gray-800"></div>
+  </div>
+</div>
+
+<script>
+const token = localStorage.getItem("token");
+if (!token) window.location.href = "/login";
+
+// Dropdown toggle
+const menuBtn = document.getElementById("menuBtn");
+const dropdownMenu = document.getElementById("dropdownMenu");
+menuBtn.addEventListener("click", () => {
+  dropdownMenu.classList.toggle("hidden");
+});
+
+// Logout button
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  localStorage.clear();
+  window.location.href = "/login";
+});
+
+// Add Admin Dashboard link if user is admin
+const role = (localStorage.getItem("role") || "user").toUpperCase();
+if (role === "ADMIN") {
+  const adminContainer = document.getElementById("adminLinkContainer");
+  const a = document.createElement("a");
+    a.href = "/admin-dashboard";
+  a.textContent = "Admin Dashboard";
+  a.className = "block px-4 py-2 hover:bg-gray-200";
+  adminContainer.appendChild(a);
+}
+
+async function loadHistory() {
+  try {
+    const res = await fetch("http://127.0.0.1:8000/predictions/my-predictions", {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+
+    if (!res.ok) {
+      alert("Erreur lors du chargement de l'historique");
+      return;
+    }
+
+    const predictions = await res.json();
+    const list = document.getElementById("historyList");
+    list.innerHTML = "";
+
+    predictions.forEach((pred) => {
+      const item = document.createElement("li");
+      item.className = "p-4 border rounded bg-gray-50 cursor-pointer hover:bg-gray-100";
+      item.innerHTML = `
+        <p><strong>Date :</strong> ${new Date(pred.created_at).toLocaleString()}</p>
+        <p><strong>Classe prédite :</strong> ${pred.prediction}</p>
+      `;
+      item.addEventListener("click", () => openModal(pred));
+      list.appendChild(item);
+    });
+  } catch(err) {
+    console.error(err);
+    alert("Erreur serveur");
+  }
+}
+
+function openModal(pred) {
+  const modal = document.getElementById("modal");
+  const modalContent = document.getElementById("modalContent");
+
+  let probs = {};
+  if (typeof pred.probabilities === "string") {
+    try { probs = JSON.parse(pred.probabilities); } 
+    catch (err) { console.error("Erreur parsing probabilities:", err); }
+  } else if (typeof pred.probabilities === "object") {
+    probs = pred.probabilities;
+  }
+
+  const probsText = Object.entries(probs)
+    .map(([cls, value]) => `${cls} : ${(value * 100).toFixed(2)}%`)
+    .join("<br>");
+
+  modalContent.innerHTML = `
+    <p><strong>Date :</strong> ${new Date(pred.created_at).toLocaleString()}</p>
+    <p><strong>Classe prédite :</strong> ${pred.prediction}</p>
+    <p><strong>Probabilités :</strong><br>${probsText}</p>
+  `;
+
+  modal.classList.remove("hidden");
+}
+
+function closeModal() {
+  document.getElementById("modal").classList.add("hidden");
+}
+
+loadHistory();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prédiction d’Obésité</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-100">
+
+<!-- Header -->
+<header class="bg-blue-600 text-white p-4 flex justify-between items-center">
+  <h1 class="text-xl font-bold">Prédiction d’Obésité</h1>
+  <div class="relative inline-block text-left">
+    <button id="menuBtn" class="bg-blue-700 px-4 py-2 rounded hover:bg-blue-800">
+      Menu ▼
+    </button>
+    <div id="dropdownMenu" class="hidden absolute right-0 mt-2 w-48 bg-white text-black rounded shadow-lg z-50">
+      <a href="/history" class="block px-4 py-2 hover:bg-gray-200">Historique</a>
+      <a href="/profile" class="block px-4 py-2 hover:bg-gray-200">Profil</a>
+      <div id="adminLinkContainer"></div> <!-- Admin link will be inserted here -->
+      <button id="logoutBtn" class="w-full text-left px-4 py-2 hover:bg-gray-200">Logout</button>
+    </div>
+  </div>
+</header>
+
+<!-- Main Content -->
+<main class="container mx-auto mt-10 p-4">
+  <form
+    id="predictionForm"
+    class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white p-6 rounded shadow"
+  >
+    <!-- Form fields -->
+    <select id="gender" required class="p-2 border rounded">
+      <option value="">Genre</option>
+      <option value="Male">Homme</option>
+      <option value="Female">Femme</option>
+    </select>
+    <input type="number" id="age" placeholder="Âge" required class="p-2 border rounded"/>
+    <input type="number" id="height" placeholder="Taille (cm)" required class="p-2 border rounded"/>
+    <input type="number" id="weight" placeholder="Poids (kg)" required class="p-2 border rounded"/>
+    <select id="family_history_with_overweight" required class="p-2 border rounded">
+      <option value="">Antécédents familiaux</option>
+      <option value="yes">Oui</option>
+      <option value="no">Non</option>
+    </select>
+    <select id="favc" required class="p-2 border rounded">
+      <option value="">Aliments riches en calories</option>
+      <option value="yes">Oui</option>
+      <option value="no">Non</option>
+    </select>
+    <input type="number" id="fcvc" placeholder="Fréquence légumes" required class="p-2 border rounded"/>
+    <input type="number" id="ncp" placeholder="Repas principaux" required class="p-2 border rounded"/>
+    <select id="caec" required class="p-2 border rounded">
+      <option value="">Snacking</option>
+      <option value="Always">Toujours</option>
+      <option value="Frequently">Souvent</option>
+      <option value="Sometimes">Parfois</option>
+      <option value="no">Jamais</option>
+    </select>
+    <select id="smoke" required class="p-2 border rounded">
+      <option value="">Fumeur</option>
+      <option value="yes">Oui</option>
+      <option value="no">Non</option>
+    </select>
+    <input type="number" id="ch2o" placeholder="Eau (litres)" required class="p-2 border rounded"/>
+    <select id="scc" required class="p-2 border rounded">
+      <option value="">Suivi calories</option>
+      <option value="yes">Oui</option>
+      <option value="no">Non</option>
+    </select>
+    <input type="number" id="faf" placeholder="Activité physique (0-10)" min="0" max="10" required class="p-2 border rounded"/>
+    <input type="number" id="tue" placeholder="Temps écran (0-10)" min="0" max="10" required class="p-2 border rounded"/>
+    <select id="calc" required class="p-2 border rounded">
+      <option value="">Consommation d’alcool</option>
+      <option value="no">Jamais</option>
+      <option value="Sometimes">Parfois</option>
+      <option value="Frequently">Souvent</option>
+    </select>
+    <button type="submit" class="col-span-full bg-blue-600 text-white py-3 rounded hover:bg-blue-700">Prédire</button>
+  </form>
+
+  <!-- Result -->
+  <div id="result" class="mt-6 bg-white p-4 rounded shadow hidden">
+    <h2 class="text-xl font-bold mb-2">Graphique des probabilités</h2>
+    <canvas id="probChart"></canvas>
+    <h2 class="text-xl font-bold mt-4 mb-2">Résultats détaillés</h2>
+    <p id="obesityClass" class="font-semibold"></p>
+    <div id="probabilities" class="mt-2"></div>
+  </div>
+</main>
+
+<script>
+  // Check token
+  const token = localStorage.getItem("token");
+  if (!token) window.location.href = "/login";
+
+  // Get role and normalize to uppercase
+  const role = (localStorage.getItem("role") || "user").toUpperCase();
+
+  // Dropdown toggle
+  const menuBtn = document.getElementById("menuBtn");
+  const dropdownMenu = document.getElementById("dropdownMenu");
+  menuBtn.addEventListener("click", () => {
+    dropdownMenu.classList.toggle("hidden");
+  });
+
+  // Logout button
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    localStorage.clear();
+    window.location.href = "/login";
+  });
+
+  // Add Admin Dashboard link if user is admin
+  if (role === "ADMIN") {
+    const adminContainer = document.getElementById("adminLinkContainer");
+    const a = document.createElement("a");
+    a.href = "/admin-dashboard";
+    a.textContent = "Admin Dashboard";
+    a.className = "block px-4 py-2 hover:bg-gray-200";
+    adminContainer.appendChild(a);
+  }
+
+  let probChart = null;
+
+  document.getElementById("predictionForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    // Validation côté client
+    const requiredFields = ['gender', 'age', 'height', 'weight', 'family_history_with_overweight', 
+                           'favc', 'fcvc', 'ncp', 'caec', 'smoke', 'ch2o', 'scc', 'faf', 'tue', 'calc'];
+    
+    for (const fieldId of requiredFields) {
+      const field = document.getElementById(fieldId);
+      if (!field.value) {
+        alert(`Le champ ${field.placeholder || fieldId} est requis`);
+        field.focus();
+        return;
+      }
+    }
+
+    const data = {
+      gender: document.getElementById("gender").value,
+      age: Number(document.getElementById("age").value),
+      height: Number(document.getElementById("height").value),
+      weight: Number(document.getElementById("weight").value),
+      family_history_with_overweight: document.getElementById("family_history_with_overweight").value,
+      favc: document.getElementById("favc").value,
+      fcvc: Number(document.getElementById("fcvc").value),
+      ncp: Number(document.getElementById("ncp").value),
+      caec: document.getElementById("caec").value,
+      smoke: document.getElementById("smoke").value,
+      ch2o: Number(document.getElementById("ch2o").value),
+      scc: document.getElementById("scc").value,
+      faf: Number(document.getElementById("faf").value),
+      tue: Number(document.getElementById("tue").value),
+      calc: document.getElementById("calc").value,
+    };
+
+    // Debug logging
+    console.log("Sending data:", data);
+
+    try {
+      const res = await fetch("http://127.0.0.1:8000/predictions/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify(data),
+      });
+
+      let result;
+      try { result = await res.json(); } catch { result = { detail: "Invalid response from server" }; }
+
+      if (res.ok) {
+        const probDiv = document.getElementById("probabilities");
+        probDiv.innerHTML = "";
+        document.getElementById("obesityClass").innerText = "Classe prédite : " + result.prediction;
+
+        const labels = Object.keys(result.probabilities);
+        const values = Object.values(result.probabilities).map(v => (v*100).toFixed(2));
+
+        labels.forEach((cls, idx) => {
+          const p = document.createElement("p");
+          p.innerText = `${cls} : ${values[idx]}%`;
+          probDiv.appendChild(p);
+        });
+
+        document.getElementById("result").classList.remove("hidden");
+
+        if (probChart) probChart.destroy();
+        const ctx = document.getElementById("probChart").getContext("2d");
+        probChart = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: labels,
+            datasets: [{ label: "Probabilité (%)", data: values, backgroundColor: "rgba(59, 130, 246, 0.7)" }]
+          },
+          options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
+        });
+
+      } else {
+        console.error("Server error:", result);
+        let errorMsg = "Erreur lors de la prédiction";
+        if (result.detail) {
+          if (Array.isArray(result.detail)) {
+            errorMsg = result.detail.map(err => err.msg || err).join(", ");
+          } else {
+            errorMsg = result.detail;
+          }
+        }
+        alert("Erreur : " + errorMsg);
+      }
+    } catch (err) {
+      console.error("Fetch failed:", err);
+      alert("Erreur serveur : " + err.message);
+    }
+  });
+</script>
+
+</body>
+</html>
